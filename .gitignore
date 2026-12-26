@@ -1,0 +1,11 @@
+.DS_Store
+# working files, kept on this computer only
+design/raw/
+design/logs/
+design/shots/
+design/prompts/
+design/gen.sh
+design/run_group.sh
+design/shoot.py
+design/audit.py
+design/src/assets.py

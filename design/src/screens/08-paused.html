@@ -1,0 +1,21 @@
+<div class="item"><div class="note"><h2>8. When something breaks</h2><p>An example: if an app changes its API, the sync stops itself, keeps the last good numbers and brings a tested fix.</p></div>
+<section class="frame" id="paused" aria-label="8 When something breaks">
+<img class="bg" src="{{img sc-paused}}" alt="Pip waiting under an umbrella in a paper storm">
+{{nav dark "Calendly"}}
+<div class="sheet" style="left:616px;top:136px;width:760px;height:752px">{{sheet 760 752}}
+<div class="sheet-in" style="padding:40px 48px">
+{{state paused}}
+<h1 class="h1" style="font-size:42px;margin-top:14px">Calendly changed its API,<br>so the sync is paused</h1>
+<p class="lead muted" style="margin-top:12px">You still have yesterday's numbers. Nothing was overwritten.</p>
+<div class="rule" style="margin-top:26px"></div>
+<h3 class="h3" style="margin-top:24px">What happened</h3>
+<div class="col" style="margin-top:10px;gap:12px">
+<div class="row top" style="gap:14px"><div class="when">2:00 am</div><p class="body">Every one of your 248 people came back with 0 meetings. That looked wrong, so the sync stopped before saving.</p></div>
+<div class="row top" style="gap:14px"><div class="when">2:01 am</div><p class="body">Pip read the docs again. The field that names the host has been renamed.</p></div>
+<div class="row top" style="gap:14px"><div class="when">2:04 am</div><p class="body">Pip changed one line and ran the sandbox again. All 8 checks passed.</p></div></div>
+<h3 class="h3" style="margin-top:28px">The fix</h3>
+<div class="diff"><div class="del"><span>Before</span><pre>for host in meeting["event_memberships"]:</pre></div><div class="add"><span>After</span><pre>for host in meeting["hosts"]:</pre></div></div>
+<div class="row" style="margin-top:30px;gap:16px"><button class="btn btn-go">Send the fix for approval</button><button class="btn btn-alt">Keep it paused</button></div>
+<p class="small muted" style="margin-top:16px">A fix needs the same approval as a new integration. Pip can't turn the sync back on.</p>
+</div></div>
+</section></div>
