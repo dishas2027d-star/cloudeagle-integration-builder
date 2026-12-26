@@ -1,0 +1,31 @@
+<div class="item"><div class="note"><h2>5.2 Built, and open to changes</h2><p>People ask for changes in their own words. Pip says which part will change before touching it.</p></div>
+<section class="frame" id="s5-2" aria-label="5.2 Built, and open to changes">
+<img class="bg" src="{{img sc-workshop}}" alt="Pale paper sky">
+{{nav light}}{{cord 2 light}}
+<div class="abs row between" style="left:64px;top:190px;width:1312px"><div class="col"><h1 class="h1">All 6 parts are written</h1><p class="lead muted" style="margin-top:6px">Look around, ask for a change, or start the test.</p></div><button class="btn btn-go">Start the test</button></div>
+<div class="abs col mini" style="left:64px;top:316px;width:268px">
+<div><img src="{{img part-client}}" alt="" width="46" height="42"><span>API client</span>{{tick 20}}</div><div><img src="{{img part-key}}" alt="" width="46" height="27"><span>Auth setup</span>{{tick 20}}</div><div><img src="{{img part-people}}" alt="" width="46" height="32"><span>Users and usage</span>{{tick 20}}</div>
+<div class="on"><img src="{{img part-umbrella}}" alt="" width="46" height="42"><span>Error handling</span>{{tick 20}}</div><div><img src="{{img part-pages}}" alt="" width="46" height="42"><span>Pagination</span>{{tick 20}}</div><div><img src="{{img part-log}}" alt="" width="46" height="34"><span>Logging</span>{{tick 20}}</div></div>
+<div class="sheet" style="left:360px;top:316px;width:640px;height:413px">{{sheet 640 413 44 #0B1457 #7D96FF #2145FF}}<div class="sheet-in white" style="padding:24px 30px 0">
+<div class="row" style="gap:18px;height:32px"><h3 class="h3">Error handling</h3><span class="mono" style="color:#A9B9FF">client.py</span></div>
+<div class="code">
+<div class="cb"><p>Tries up to 5 times</p><pre><i>for</i> attempt <i>in</i> range(<u>5</u>):
+    r = self.session.get(url, timeout=<u>30</u>)</pre></div>
+<div class="cb"><p>When Calendly says slow down, waits as long as it asks</p><pre>    <i>if</i> r.status_code == <u>429</u>:
+        sleep(int(r.headers[<s>"X-RateLimit-Reset"</s>]))
+        <i>continue</i></pre></div>
+<div class="cb"><p>If Calendly is down, waits longer each time</p><pre>    <i>if</i> r.status_code >= <u>500</u>:
+        sleep(<u>2</u> ** attempt)
+        <i>continue</i></pre></div>
+<div class="cb"><p>Any other problem stops the run</p><pre>    r.raise_for_status()
+    <i>return</i> r.json()</pre></div>
+<div class="cb"><p>After 5 tries, gives up and tells you</p><pre><i>raise</i> GaveUp(url)</pre></div>
+</div></div></div>
+<div class="sheet" style="left:1028px;top:316px;width:348px;height:399px">{{sheet 348 399}}<div class="sheet-in" style="padding:26px 26px"><h3 class="h3">Ask for a change</h3>
+<div class="col" style="margin-top:16px;gap:12px"><div class="bub me">Leave out shared accounts like sales@ and support@.</div><div class="bub pip">I can do that. It changes one part, <b>Users and usage</b>. All 8 checks will run again.</div></div>
+<div class="row" style="margin-top:14px;gap:18px"><a class="btn-link">Make the change</a><a class="btn-link">Never mind</a></div>
+<div class="area muted" style="margin-top:44px;height:76px">Tell Pip what to change</div></div></div>
+<img class="abs" src="{{img pip-master}}" alt="Pip presenting" style="left:1186px;top:762px;width:172px;height:249px">
+<img class="abs" src="{{img bit-note}}" alt="Sticky note" style="left:440px;top:752px;width:158px;height:157px">
+<div class="tag" style="left:452px;top:776px;width:134px;height:96px;font-size:16px;line-height:21px">Every change<br>runs all 8<br>checks again</div>
+</section></div>

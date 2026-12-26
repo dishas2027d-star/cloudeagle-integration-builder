@@ -1,0 +1,11 @@
+{{head Calendly bird-azure 106 88 live Settings}}
+<div class="page"><div class="row top" style="gap:88px"><div class="col set" style="width:612px">
+<div><span class="si"><img src="{{img f-clock}}" alt="" width="42" height="44"></span><div class="col" style="flex:1"><h3 class="h3">Runs</h3><p class="small muted">Your time zone</p></div>{{select "Every day at 2:00 am" 268}}</div>
+<div><span class="si">{{face maya 44}}</span><div class="col" style="flex:1"><h3 class="h3">Owner</h3><p class="small muted">Gets every alert</p></div>{{select "Maya Torres" 268}}</div>
+<div><span class="si">{{face sam 44}}</span><div class="col" style="flex:1"><h3 class="h3">Backup owner</h3><p class="small muted">If the owner leaves or is away</p></div>{{select "Sam Okoro" 268}}</div>
+<div><span class="si"><img src="{{img tool-hourglass}}" alt="" width="32" height="46"></span><div class="col" style="flex:1"><h3 class="h3">Access ends</h3><p class="small muted">26 February 2027</p></div><a class="btn-link">Renew for 90 days</a></div>
+<div><span class="si"><img src="{{img r-unplug}}" alt="" width="56" height="36"></span><div class="col" style="flex:1"><h3 class="h3">Disconnect</h3><p class="small muted">Stops the sync and deletes the token</p></div><a class="btn-link">Disconnect Calendly</a></div></div>
+<div class="col set" style="width:612px"><div class="row hh"><img src="{{img tool-bell}}" alt="Bell" width="38" height="43"><h2 class="h2" style="font-size:24px">Tell the owner in Slack when</h2></div>
+<div style="min-height:64px"><span class="body strong">A sync fails or stops itself</span>{{toggle 1}}</div><div style="min-height:64px"><span class="body strong">Access is about to end</span>{{toggle 1}}</div><div style="min-height:64px"><span class="body">Every sync finishes</span>{{toggle 0}}</div>
+<div class="row hh" style="margin-top:26px"><img src="{{img guard-storm}}" alt="Storm cloud" width="42" height="41"><h2 class="h2" style="font-size:24px">Pause by itself if</h2></div>
+<div style="min-height:64px"><span class="body strong">The number of people drops by more than</span>{{select "20 percent" 150}}</div><div style="min-height:64px"><span class="body strong">Meetings drop to zero</span>{{toggle 1}}</div><div style="min-height:64px"><span class="body strong">Calendly changes its API</span>{{toggle 1}}</div></div></div></div>

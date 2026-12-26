@@ -10,23 +10,26 @@ A product design for CloudEagle: paste a link to any app's API docs, and AI writ
 
 You can also open the file in any browser.
 
-## What's inside
+## Screens
 
-| Screen | What it shows |
+| Group | Screens |
 |---|---|
-| 1. Start | Paste a link to the API docs |
-| 2. Check the plan | What the AI understood, with the line in the docs it came from |
-| 3. Give access | Read-only access, and what CloudEagle blocks |
-| 4. Build | The six parts of the integration, with plain notes beside the code |
-| 5. Test | A sandbox run on made-up people, then on 25 real ones |
-| 6. Approve | A second person signs off and it starts small |
-| 7. Live | Which seats nobody is using |
-| 8. When something breaks | The sync stops itself and brings a tested fix |
-| 9. All integrations | Every connected app by stage |
-| 10. Components and assets | The mascot, icons, controls, colours and type |
+| 1. Home | Nothing connected yet; All integrations, map; All integrations, list |
+| 2. Start | Paste a link; It already exists; The link can't be opened; Upload a file |
+| 3. Read the docs | Reading; Check the plan; Edit the plan; Pip has a question |
+| 4. Give access | Give read-only access; Where to get the token; Ask a Calendly admin; The token has the wrong permissions |
+| 5. Build | Building; Built, and open to changes |
+| 6. Test | Test running; Test passed; Pip is stuck; Something looks wrong |
+| 7. Approve | Waiting for approval; The approver's page; Approve in Slack; Approve on a phone; The first 25 people |
+| 8. Live | Overview; People; Sync history; Versions; Settings; Disconnect |
+| 9. When something goes wrong | Paused by itself; Access is about to end |
+| 10. Admin | Safety rules; Activity |
+| 11. Components and assets | Pip and the artwork; Interface components |
 
-People, companies and numbers on the screens are made up. The Calendly endpoints, permissions and limits come from Calendly's public API docs (December 2026).
+People, companies and numbers on the screens are made up. The API change on screen 9.1 is an example. The Calendly endpoints, permissions and limits come from Calendly's public API docs (December 2026).
 
-## Change it
+## Files
 
-Edit the files in `design/src`, then run `python3 design/src/build.py`.
+- `design/integration-builder.html`: every screen in one file, with fonts and images inside
+- `design/assets`: the mascot, scenes, icons and portraits as separate images
+- `design/src`: the source for each screen. After a change, run `python3 design/src/build.py`

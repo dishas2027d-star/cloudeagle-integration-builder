@@ -1,0 +1,41 @@
+<div class="item"><div class="note"><h2>5.1 Building</h2><p>The six parts from the brief. Every block of code has a plain note beside it, so nobody has to read Python.</p></div>
+<section class="frame" id="build" aria-label="4 Build">
+<img class="bg" src="{{img sc-workshop}}" alt="Pale paper sky">
+{{nav light "Calendly"}}
+{{cord 2 light}}
+<div class="abs col" style="left:64px;top:196px;width:1000px"><h1 class="h1">Pip is writing your integration</h1><p class="lead muted" style="margin-top:8px">5 of 6 parts are done. You don't need to read the code, but it's all here.</p></div>
+<div class="abs row" style="left:1010px;top:184px;width:366px;height:104px;align-items:flex-end;justify-content:space-between"><img src="{{img fold-1}}" alt="Folding stage 1" width="71" height="98"><img src="{{img fold-2}}" alt="Folding stage 2" width="65" height="98"><img src="{{img fold-3}}" alt="Folding stage 3" width="74" height="98"><img src="{{img fold-4}}" alt="Folding stage 4" width="70" height="98" style="opacity:0.35"></div>
+<svg class="abs" style="left:80px;top:320px" width="40" height="640" viewBox="0 0 40 640" fill="none" xmlns="http://www.w3.org/2000/svg">{{rope "M20 10C10 110 30 210 20 310C10 410 28 470 20 560" 5}}<path d="M20 560C16 590 22 610 20 632" stroke="#0B1457" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/></svg>
+<div class="abs col" style="left:64px;top:308px;width:476px">
+<div class="part"><div class="part-i"><img src="{{img part-client}}" alt="Plug and socket" width="72" height="66"></div><div class="part-t"><h3 class="h3">API client</h3><p>Talks to Calendly and nowhere else</p></div>{{tick 24}}</div>
+<div class="part"><div class="part-i"><img src="{{img part-key}}" alt="Key" width="76" height="45"></div><div class="part-t"><h3 class="h3">Auth setup</h3><p>Borrows the token from the vault on each run</p></div>{{tick 24}}</div>
+<div class="part on"><div class="part-i"><img src="{{img part-people}}" alt="People and bars" width="78" height="54"></div><div class="part-t"><h3 class="h3">Users and usage</h3><p>Lists people and the meetings they hosted</p></div>{{tick 24}}</div>
+<div class="part"><div class="part-i"><img src="{{img part-umbrella}}" alt="Umbrella" width="72" height="66"></div><div class="part-t"><h3 class="h3">Error handling</h3><p>Waits and retries when something fails</p></div>{{tick 24}}</div>
+<div class="part"><div class="part-i"><img src="{{img part-pages}}" alt="Stack of pages" width="72" height="66"></div><div class="part-t"><h3 class="h3">Pagination</h3><p>Keeps going until the last page</p></div>{{tick 24}}</div>
+<div class="part"><div class="part-i"><img src="{{img part-log}}" alt="Notebook" width="76" height="57"></div><div class="part-t"><h3 class="h3">Logging</h3><p>Notes every request it makes</p></div><span class="strong small nowrap">Writing now</span></div>
+</div>
+<div class="sheet" style="left:580px;top:316px;width:796px;height:565px">{{sheet 796 565 44 #0B1457 #7D96FF #2145FF}}
+<div class="sheet-in white" style="padding:24px 36px 0">
+<div class="row" style="gap:20px;height:32px"><h3 class="h3">Users and usage</h3><span class="mono" style="color:#A9B9FF">users_and_usage.py</span></div>
+<div class="code">
+<div class="cb"><p>What this part is for</p><pre><i>def</i> <b>users_and_usage</b>(api, days=<u>30</u>):
+    <s>"""Everyone with a seat, and the meetings they hosted."""</s></pre></div>
+<div class="cb"><p>Finds your organization</p><pre>    me = api.get(<s>"/users/me"</s>)[<s>"resource"</s>]
+    org = me[<s>"current_organization"</s>]</pre></div>
+<div class="cb"><p>Lists everyone with a seat</p><pre>    people = {}
+    <i>for</i> seat <i>in</i> every_page(api, <s>"/organization_memberships"</s>,
+                           organization=org):
+        u = seat[<s>"user"</s>]
+        people[u[<s>"uri"</s>]] = Person(u[<s>"name"</s>], u[<s>"email"</s>], seat[<s>"role"</s>])</pre></div>
+<div class="cb"><p>Gets the last 30 days of meetings</p><pre>    meetings = every_page(api, <s>"/scheduled_events"</s>,
+                          organization=org, status=<s>"active"</s>,
+                          min_start_time=days_ago(days),
+                          max_start_time=now())</pre></div>
+<div class="cb"><p>Counts the meetings each person hosted</p><pre>    <i>for</i> meeting <i>in</i> meetings:
+        <i>for</i> host <i>in</i> meeting[<s>"event_memberships"</s>]:
+            <i>if</i> person := people.get(host[<s>"user"</s>]):
+                person.add_meeting(meeting[<s>"start_time"</s>])</pre></div>
+<div class="cb"><p>Hands the list to CloudEagle</p><pre>    <i>return</i> list(people.values())</pre></div>
+</div></div></div>
+<img class="abs" src="{{img pip-build}}" alt="Pip folding the last part" style="left:1150px;top:797px;width:226px;height:216px">
+</section></div>
