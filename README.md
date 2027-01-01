@@ -1,12 +1,14 @@
 # AI-Generated Integration Builder
 
+[Open the live design](https://disha.iimbg.com/) · [Jump to the flow map](https://disha.iimbg.com/#flow)
+
 A CloudEagle product concept for connecting a SaaS app from its API documentation. In the Calendly example, an IT admin decides what counts as usage, reviews a sample and asks a colleague to approve the integration.
 
 | What to review | Where to start |
 |---|---|
-| Desktop and mobile design | [Download the clickable HTML](https://github.com/dishas2027d-star/cloudeagle-integration-builder/releases/download/v1.0.0/integration-builder.html) and open it in a browser. [Figma import extras](https://github.com/dishas2027d-star/cloudeagle-integration-builder/releases/download/v1.0.0/figma-extras.zip) include fonts, four smaller files and the links helper. |
+| Desktop and mobile design | [Download the clickable HTML](https://github.com/dishas2027d-star/cloudeagle-integration-builder/releases/latest/download/integration-builder.html) and open it in a browser. [Figma import extras](https://github.com/dishas2027d-star/cloudeagle-integration-builder/releases/latest/download/figma-extras.zip) include fonts, four smaller files and the links helper. |
 | Safeguards | [Why the sandbox is mandatory, who approves and when to pause](SAFEGUARDS.md) |
-| Working prototype | [Download the project](https://github.com/dishas2027d-star/cloudeagle-integration-builder/archive/refs/tags/v1.0.0.zip), unzip it and follow the [demo steps](#the-prototype). See [model choice and results](#which-ai-model). |
+| Working prototype | [Download the project](https://github.com/dishas2027d-star/cloudeagle-integration-builder/archive/refs/tags/v1.0.1.zip), unzip it and follow the [demo steps](#the-prototype). See [model choice and results](#which-ai-model). |
 
 ## The design
 

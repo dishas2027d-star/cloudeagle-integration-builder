@@ -2,6 +2,8 @@
 body{font-family:'Funnel Sans',sans-serif;color:#0B1457;background:#E3EBFC;-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.45}
 h1,h2,h3,h4{font-family:'Funnel Display',sans-serif;font-weight:700;letter-spacing:-0.02em}
 img,svg{display:block}
+/* Decorative cords cross the cards and navigation links. */
+.board svg.abs{pointer-events:none}
 a{color:inherit;text-decoration:none}
 html{background:#E3EBFC}
 .board{display:flex;flex-direction:column;padding:96px max(0px,calc(50% - 720px)) 140px}
