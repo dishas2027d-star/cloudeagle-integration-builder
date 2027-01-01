@@ -1,6 +1,6 @@
 # AI-Generated Integration Builder
 
-[Open the live design](https://disha.iimbg.com/) · [Jump to the flow map](https://disha.iimbg.com/#flow)
+[Read the five-page submission (PDF)](output/pdf/Disha-CloudEagle-Integration-Builder.pdf) · [Open the live design](https://disha.iimbg.com/) · [Jump to the flow map](https://disha.iimbg.com/#flow)
 
 A CloudEagle product concept for connecting a SaaS app from its API documentation. In the Calendly example, an IT admin decides what counts as usage, reviews a sample and asks a colleague to approve the integration.
 
