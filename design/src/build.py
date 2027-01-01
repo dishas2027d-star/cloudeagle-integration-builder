@@ -1,6 +1,8 @@
 """Builds one self-contained HTML file for Figma import. No scripts, no external files, no filters or blend modes."""
-import base64, re, shlex, struct, sys
+import base64, html as web, json, re, shlex, struct, sys
 from pathlib import Path
+sys.dont_write_bytecode = True
+import flow
 D = Path(__file__).resolve().parent.parent; A, S = D/'assets', D/'src'
 OUT = D/'integration-builder.html'
 NIGHT, BLUE, CORD, SUN = '#0B1457', '#2145FF', '#FF5A1F', '#FFB81C'
@@ -14,22 +16,27 @@ def data(name):
     f = path(name)
     return f"data:image/{'png' if f.suffix=='.png' else 'jpeg'};base64,"+base64.b64encode(f.read_bytes()).decode()
 IMG = re.compile(r'<img([^>]*?)src="\{\{img ([\w-]+)\}\}"([^>]*)>')
-def place_images(html):
-    """An image used once stays an <img>. One used often becomes a shared background class, so it is embedded only once."""
+def count(html):
     n = {}
     for m in IMG.finditer(html): n[m[2]] = n.get(m[2], 0)+1
+    return n
+def place_images(html, n):
+    """An image used once in the whole design stays an <img>. One used often becomes a shared background class, so it is embedded only once."""
+    here = count(html)
     def go(m):
         if n[m[2]] == 1: return f'<img{m[1]}src="{data(m[2])}"{m[3]}>'
         at = dict(re.findall(r'(\w+)="([^"]*)"', m[1]+m[3]))
         size = ''.join(f'{k}:{at[k]}px;' for k in ('width', 'height') if k in at)
         return f'<div class="{(at.get("class", "")+" pic i-"+m[2]).strip()}" role="img" aria-label="{at.get("alt", "")}" style="{size}{at.get("style", "")}"></div>'
-    css = ''.join(f'.i-{k}{{background-image:url({data(k)})}}\n' for k, v in n.items() if v > 1)
-    return IMG.sub(go, html), css, n
+    css = ''.join(f'.i-{k}{{background-image:url({data(k)})}}\n' for k in here if n[k] > 1)
+    return IMG.sub(go, html), css, here
 
 def sheet(w, h, f=44, fill='#FFFFFF', flap1='#5C7BFF', flap2='#1C39E0'):
     """A sheet of paper: white side up, ultramarine on the back, top right corner folded over."""
     w, h, f = int(w), int(h), int(f); gid = f's{w}x{h}'
-    return (f'<div class="sheet-shadow" style="top:{f+6}px"></div>'
+    cut = (f'<div class="m-strip" style="background:{fill}"></div><svg class="m-flap" width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="{gid}m" x1="0" y1="30" x2="30" y2="0" gradientUnits="userSpaceOnUse">'
+           f'<stop stop-color="#A9BBFF"/><stop offset="1" stop-color="#4C69F2"/></linearGradient></defs><path d="M0 0L30 30H0Z" fill="url(#{gid}m)"/></svg>')
+    return (f'<div class="sheet-shadow" style="top:{f+6}px"></div><div class="m-fill" style="background:{fill}"></div>{cut}'
             +(f'<svg class="sheet-bg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 0H{w-f}L{w} {f}V{h}H0Z" fill="{fill}"/></svg>'
               f'<img class="grain" src="{{{{img paper-white}}}}" alt="Paper grain" style="top:{f}px;width:{w}px;height:{h-f}px"><img class="grain" src="{{{{img paper-white}}}}" alt="Paper grain" style="top:0;width:{w-f}px;height:{f}px">' if fill == '#FFFFFF' else '')+
             f'<svg class="sheet-bg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none" xmlns="http://www.w3.org/2000/svg">'
@@ -57,6 +64,7 @@ def cord(cur, theme='light'):
     s += '</svg>'
     s += f'<div class="cord-you" style="left:{xs[cur]-28}px"><img src="{{{{img pip-head}}}}" alt="Pip marks the current step" width="46" height="48"></div>'
     for i, x in enumerate(xs): s += f'<div class="cord-label{" on" if i==cur else ""}" style="left:{x-80}px;color:{ink}">{STEPS[i]}</div>'
+    s += f'<div class="cord-mini" style="color:{ink}"><span>Step {cur+1} of 6: <b>{STEPS[cur]}</b></span><div>'+''.join(f'<i class="{"done" if i <= cur else ""}"></i>' for i in range(6))+'</div></div>'
     return f'<div class="cord">{s}</div>'
 
 LOGO = (S/'logo.svg').read_text()
@@ -66,7 +74,7 @@ def nav(theme, page='', who='Maya Torres', ini='MT'):
     here = {'rules': 'Safety rules', 'activity': 'Activity'}.get(page, 'Integrations')
     links = ''.join(f'<div class="nav-a{" on" if n==here else ""}">{n}</div>' for n in ('Integrations', 'Safety rules', 'Activity'))
     return (f'<div class="nav" style="color:{ink}"><div class="nav-l">{logo("#FFFFFF" if theme=="dark" else BLUE)}{links}</div>'
-            f'<div class="nav-r">{bell(ink)}{face(dict(MT="maya", DO="daniel")[ini], 40, 2)}</div></div>')
+            f'<div class="nav-r"><div class="burger"><i></i><i></i><i></i></div>{bell(ink)}{face(dict(MT="maya", DO="daniel")[ini], 40, 2)}</div></div>')
 
 TABS = ('Overview', 'People', 'Sync history', 'Versions', 'Settings')
 def tabs(active): return '<div class="tabs">'+''.join(f'<div class="tab{" on" if n==active else ""}">{n}<i></i></div>' for n in TABS)+'</div>'
@@ -130,16 +138,73 @@ def render(t):
     return re.sub(r'\{\{(?!img )(.+?)\}\}', go, t)
 
 GROUPS = {'01': '1. Home', '02': '2. Start', '03': '3. Read the docs', '04': '4. Give access', '05': '5. Build', '06': '6. Test', '07': '7. Approve', '08': '8. Live', '09': '9. When something goes wrong', '10': '10. Admin', '11': '11. Components and assets'}
-def main():
-    css = (S/'styles.css').read_text()
+RAW = [(p.name[:2], p.read_text().strip()) for p in sorted((S/'screens').glob('*.html'))]      # file names look like 03-2-check-the-plan.html
+TITLE, IDS = {}, {}                                                  # screen number -> its title and its id
+for _, t in RAW:
+    m = re.search(r'<h2>([\d.]+) (.*?)</h2>', t[:900])
+    if m: TITLE[m[1]] = m[2]; IDS[m[1]] = re.search(r'<section class="frame[^>]*id="([^"]+)"', t)[1]
+ARROW = '<svg class="ico" width="17" height="12" viewBox="0 0 17 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 6H15M10.5 1.5L15 6L10.5 10.5" stroke="#0B1457" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+def phone(t):
+    t = re.sub(r'(<img class="bg"[^>]*>)', r'\1<div class="m-sky"></div><div class="m-low"></div>', t, count=1)
+    return re.sub(r'(?<!\s)(?<!<br>)<br>', ' <br>', t)
+def connect(t):
+    """Write where a screen leads under its title, and make its buttons, tabs and menu real links."""
+    m = re.search(r'<div class="note"><h2>([\d.]+) ', t); num = m and m[1]
+    for _, to, buttons, _ in flow.GO.get(num, []):
+        for b in filter(None, buttons.split('|')):
+            t, k = re.subn(r'<(button|a) class="(btn[^"]*)"([^>]*)>'+re.escape(b)+r'</\1>', lambda x: f'<a class="{x[2]}"{x[3]} href="#{IDS[to]}">{b}</a>', t)
+            if not k: print('NO BUTTON', num, b)
+    for word, to in flow.TABS.items(): t = re.sub(r'<div class="(tab(?: on)?)">'+word+r'<i></i></div>', lambda x: f'<a class="{x[1]}" href="#{IDS[to]}">{word}<i></i></a>', t)
+    for word, to in flow.MENU.items(): t = re.sub(r'<div class="(nav-a(?: on)?)">'+word+'</div>', lambda x: f'<a class="{x[1]}" href="#{IDS[to]}">{word}</a>', t)
+    if num not in flow.GO: return t
+    chips = ''.join(f'<a class="go{" main" if main else ""}" href="#{IDS[to]}"><span>{what}</span>{ARROW}<b>{to}</b></a>' for what, to, _, main in flow.GO[num])
+    return re.sub(r'(<div class="note"><h2>.*?</h2><p>.*?</p>)(</div>)', lambda x: f'{x[1]}<div class="goes">{chips}</div>{x[2]}', t, count=1, flags=re.S)
+def flow_map():
+    x, y, w = 852, 22, 540; h = w*dim('pip-map')[1]/dim('pip-map')[0]
+    pic = lambda name, w, x, y, alt='Loose paper cloud': f'<img class="abs" src="{{{{img {name}}}}}" alt="{alt}" style="left:{x}px;top:{y}px;width:{w}px;height:{round(w*dim(name)[1]/dim(name)[0])}px">'
+    end = flow.H
+    back = pic('cloud-4', 330, 596, 366)+pic('cloud-1', 300, -120, 1146)+pic('cloud-4', 300, 1220, 1128)+pic('cloud-1', 320, 560, 1876)+pic('cloud-5', 260, -96, 2560)+pic('cloud-2', 250, 1290, 2580)
+    front = pic('pip-map', w, x, y, 'Pip unfolds a map of the route')+pic('cloud-5', 420, -110, end-196)+pic('cloud-1', 520, 210, end-130)+pic('cloud-2', 400, 1140, end-190)+pic('cloud-3', 330, 860, end-120)+pic('pip-fly', 330, 610, end-236, 'Pip flying')
+    return flow.build(TITLE, IDS, rope, sheet, face, dim, (x+w*.0732, y+h*.9627), back, front)
+PARTS = {'1 Home, Start, Read the docs': '00 01 02 03', '2 Give access, Build, Test': '04 05 06', '3 Approve, Live': '07 08', '4 Problems, Admin, Components': '09 10 11'}
+def page(out, groups=None):
+    small = ''.join(f'@media (min-width:761px) and (max-width:{w}px){{body{{zoom:{(w-40)/1440:.3f}}}}}\n' for w in range(1439, 800, -40))
+    css = (S/'styles.css').read_text()+'\n/* small laptops and tablets: the same screens, a little smaller */\n'+small+'/* phones */\n@media (max-width:760px){\n'+(S/'phone.css').read_text()+'}\n'
     for n, fam in [('funneldisplay', 'Funnel Display'), ('funnelsans', 'Funnel Sans'), ('redhatmono', 'Red Hat Mono')]:
         css = f"@font-face{{font-family:'{fam}';font-weight:300 800;font-style:normal;src:url(data:font/woff2;base64,{base64.b64encode((S/'fonts'/f'{n}.woff2').read_bytes()).decode()}) format('woff2')}}\n"+css
-    body, last = '', None
-    for p in sorted((S/'screens').glob('*.html')):                # file names look like 03-2-check-the-plan.html
-        g = p.name[:2]
+    body, whole, last = '', '', None
+    for g, t in RAW:
+        assert t.startswith('<div class="item">') and t.endswith('</section></div>'), t[:80]
+        t = connect(phone(render(t[len('<div class="item">'):-len('</div>')])))+'\n'        # no wrapper, so each screen is a direct child of the page
+        if g == '00': t += flow_map()+'\n'                          # the map comes right after the cover
+        whole += t
+        if groups and g not in groups: continue
         if g != last and g in GROUPS: body += f'<div class="group"><h2>{GROUPS[g]}</h2></div>\n'
-        last = g; body += render(p.read_text())
-    body, shared, n = place_images(body); css += shared
-    OUT.write_text(f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>CloudEagle Integration Builder</title>\n<style>\n{css}\n</style>\n</head>\n<body>\n<main class="board">\n{body}\n</main>\n</body>\n</html>\n')
-    print(OUT.name, round(OUT.stat().st_size/1e6, 2), 'MB |', body.count('class="frame'), 'frames |', len(n), 'images')
+        last = g; body += t
+    body, shared, n = place_images(body, count(whole)); css += shared
+    title = 'CloudEagle Integration Builder' if not groups else 'CloudEagle '+out.stem
+    out.write_text(f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>{title}</title>\n<style>\n{css}\n</style>\n</head>\n<body class="board">\n{body}</body>\n</html>\n')
+    print(out.name, round(out.stat().st_size/1e6, 2), 'MB |', body.count('class="frame'), 'frames |', len(n), 'images')
+def plugin():
+    """The small Figma helper that makes the imported screens clickable. Its list of links is the same one the map uses."""
+    def said(h):
+        h = re.sub(r'<svg.*?</svg>', ' ', h, flags=re.S); h = web.unescape(re.sub(r'<[^>]+>', ' ', h[h.index('<section'):]))
+        return ' '.join(sorted({w for w in re.findall(r'[a-z0-9$@]+', h.lower()) if len(w) > 2}))
+    out = []
+    for g, t in RAW:
+        t = render(t); m = re.search(r'<h2>([\d.]+) ', t[:900]); n = m[1] if m else 'cover'; go = flow.GO.get(n, [])
+        tall = re.search(r'<section class="frame( kit)?"[^>]*?(?:height:(\d+)px)?[^>]*>', t); tall = 0 if tall[1] else int((re.search(r'height:(\d+)px', tall[0]) or [0, 1024])[1])
+        out.append(dict(n=n, t=web.unescape(TITLE.get(n, '')), h=tall, w=said(t), go=[[b, to] for _, to, bs, _ in go for b in bs.split('|') if b], map=n in flow.SPOT,
+                        auto=next((to for _, to, b, main in go if main and not b and n[0] != '8'), '')))
+    m = flow_map(); out.append(dict(n='flow', t='', h=flow.H, w=said(m), go=[], map=False, auto=''))
+    data = json.dumps(dict(screens=out, chapters=[[str(int(k)), v] for k, v in GROUPS.items()], tabs=flow.TABS, menu=flow.MENU), ensure_ascii=False, separators=(',', ':'))
+    to = D/'figma-plugin'; to.mkdir(exist_ok=True)
+    (to/'code.js').write_text((S/'figma'/'links.js').read_text().replace('__DATA__', data)+(S/'figma'/'run.js').read_text())
+    (to/'manifest.json').write_text(json.dumps(dict(name='CloudEagle flow links', id='cloudeagle-flow-links', api='1.0.0', main='code.js', editorType=['figma'], documentAccess='dynamic-page', networkAccess=dict(allowedDomains=['none'])), indent=2)+'\n')
+    print('figma-plugin', round((to/'code.js').stat().st_size/1e3), 'KB')
+def main():
+    """No argument: every screen in one file. With a folder: the same screens as four smaller files."""
+    if len(sys.argv) < 2: page(OUT); return plugin()
+    to = Path(sys.argv[1]); to.mkdir(parents=True, exist_ok=True)
+    for name, groups in PARTS.items(): page(to/f'{name}.html', groups.split())
 main()

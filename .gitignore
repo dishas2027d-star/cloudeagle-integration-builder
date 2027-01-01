@@ -12,3 +12,4 @@ design/src/assets.py
 design/sheets.py
 design/fit.py
 design/shots.sh
+__pycache__/

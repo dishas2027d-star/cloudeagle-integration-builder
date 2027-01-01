@@ -1,0 +1,15 @@
+{
+  "name": "CloudEagle flow links",
+  "id": "cloudeagle-flow-links",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}
