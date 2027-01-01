@@ -168,7 +168,7 @@ def flow_map():
     return flow.build(TITLE, IDS, rope, sheet, face, dim, (x+w*.0732, y+h*.9627), back, front)
 PARTS = {'1 Home, Start, Read the docs': '00 01 02 03', '2 Give access, Build, Test': '04 05 06', '3 Approve, Live': '07 08', '4 Problems, Admin, Components': '09 10 11'}
 def page(out, groups=None):
-    small = ''.join(f'@media (min-width:761px) and (max-width:{w}px){{body{{zoom:{(w-40)/1440:.3f}}}}}\n' for w in range(1439, 800, -40))
+    small = ''.join(f'@media (min-width:761px) and (max-width:{w}px){{body{{zoom:{(w-40)/1440:.3f}}}}}\n' for w in range(1439, 760, -40))
     css = (S/'styles.css').read_text()+'\n/* small laptops and tablets: the same screens, a little smaller */\n'+small+'/* phones */\n@media (max-width:760px){\n'+(S/'phone.css').read_text()+'}\n'
     for n, fam in [('funneldisplay', 'Funnel Display'), ('funnelsans', 'Funnel Sans'), ('redhatmono', 'Red Hat Mono')]:
         css = f"@font-face{{font-family:'{fam}';font-weight:300 800;font-style:normal;src:url(data:font/woff2;base64,{base64.b64encode((S/'fonts'/f'{n}.woff2').read_bytes()).decode()}) format('woff2')}}\n"+css
